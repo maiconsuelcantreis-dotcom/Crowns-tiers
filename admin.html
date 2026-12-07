@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CROWNS TIERS | ADMIN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b12;color:white;font-family:Arial;padding:20px}
+main{max-width:550px;margin:auto}
+h1{text-align:center;color:#e5b83e;letter-spacing:3px}
+h2{color:#e5b83e}
+.box{background:#151b29;padding:20px;border-radius:12px;margin:15px 0}
+input,select{width:100%;padding:13px;margin:7px 0;background:#090e19;color:white;border:1px solid #394154;border-radius:6px}
+button{padding:12px;background:#d5a52c;color:#111;border:0;border-radius:6px;font-weight:bold;cursor:pointer;margin:5px 0}
+button.secondary{background:#333d50;color:white}
+button.danger{background:#a83232;color:white}
+#status{color:#e5b83e}
+.player{padding:12px;background:#20283a;margin:8px 0;border-radius:7px}
+</style>
+</head>
+<body>
+<main>
+<h1>CROWNS TIERS</h1>
+<div class="box" id="login">
+<h2>LOGIN ADMIN</h2>
+<input id="email" type="email" placeholder="Seu email">
+<input id="password" type="password" placeholder="Sua senha">
+<button id="loginBtn">ENTRAR</button>
+<p id="status"></p>
+</div>
+
+<div id="panel" hidden>
+<div class="box">
+<h2>CADASTRAR JOGADOR</h2>
+<input id="name" placeholder="Nome do jogador">
+<input id="tier" placeholder="Tier do jogador (ex: HT1)">
+<label>CPvP</label><input id="cpvp" type="number" value="0">
+<label>Mace</label><input id="mace" type="number" value="0">
+<label>UHC</label><input id="uhc" type="number" value="0">
+<label>Sword</label><input id="sword" type="number" value="0">
+<button id="saveBtn">SALVAR JOGADOR</button>
+<p id="saveStatus"></p>
+</div>
+
+<div class="box">
+<h2>JOGADORES CADASTRADOS</h2>
+<div id="players">Carregando...</div>
+</div>
+<button class="secondary" id="logoutBtn">SAIR</button>
+</div>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyBN7heWOL7MIyaKp18g2TdPbp1bWv7stj4",
+authDomain:"crowns-tiers.firebaseapp.com",
+projectId:"crowns-tiers",
+storageBucket:"crowns-tiers.firebasestorage.app",
+messagingSenderId:"416508232154",
+appId:"1:416508232154:web:d3a8730910c2c13ab880e3"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+let editing=null;
+let players=[];
+
+const $=id=>document.getElementById(id);
+const val=id=>$(id).value.trim();
+
+$("loginBtn").onclick=async()=>{
+$("status").textContent="Entrando...";
+try{
+await signInWithEmailAndPassword(auth,val("email"),val("password"));
+}catch(e){$("status").textContent="Erro: "+e.message;}
+};
+
+onAuthStateChanged(auth,user=>{
+$("login").hidden=!!user;
+$("panel").hidden=!user;
+if(user){
+onSnapshot(collection(db,"players"),snap=>{
+players=snap.docs.map(d=>({id:d.id,...d.data()}));
+render();
+});
+}
+});
+
+$("saveBtn").onclick=async()=>{
+if(!val("name")){alert("Digite o nome do jogador");return;}
+const data={
+name:val("name"),
+tier:val("tier"),
+cpvp:Number(val("cpvp"))||0,
+mace:Number(val("mace"))||0,
+uhc:Number(val("uhc"))||0,
+sword:Number(val("sword"))||0
+};
+try{
+if(editing) await updateDoc(doc(db,"players",editing),data);
+else await addDoc(collection(db,"players"),data);
+editing=null;
+$("saveBtn").textContent="SALVAR JOGADOR";
+["name","tier"].forEach(id=>$(id).value="");
+["cpvp","mace","uhc","sword"].forEach(id=>$(id).value=0);
+$("saveStatus").textContent="Jogador salvo!";
+}catch(e){$("saveStatus").textContent="Erro: "+e.message;}
+};
+
+function render(){
+$("players").innerHTML="";
+players.forEach(p=>{
+const div=document.createElement("div");
+div.className="player";
+const title=document.createElement("strong");
+title.textContent=p.name+" — "+(p.tier||"-");
+div.appendChild(title);
+div.appendChild(document.createElement("br"));
+const edit=document.createElement("button");
+edit.textContent="EDITAR";
+edit.onclick=()=>{
+editing=p.id;
+$("name").value=p.name||"";
+$("tier").value=p.tier||"";
+["cpvp","mace","uhc","sword"].forEach(k=>$(k).value=p[k]||0);
+$("saveBtn").textContent="ATUALIZAR JOGADOR";
+window.scrollTo(0,0);
+};
+div.appendChild(edit);
+const del=document.createElement("button");
+del.textContent="EXCLUIR";
+del.className="danger";
+del.onclick=async()=>{
+if(confirm("Excluir "+p.name+"?")){
+try{await deleteDoc(doc(db,"players",p.id));}
+catch(e){alert(e.message);}
+}
+};
+div.appendChild(del);
+$("players").appendChild(div);
+});
+if(!players.length)$("players").textContent="Nenhum jogador cadastrado.";
+}
+
+$("logoutBtn").onclick=()=>signOut(auth);
+</script>
+</body>
+  </html>
+  

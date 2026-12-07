@@ -3,7 +3,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CROWNS TIERS</title>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -11,340 +11,250 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{
-  background:#090a0e;color:#eee;
-  font-family:Arial,Helvetica,sans-serif;
-  min-height:100vh
-}
-header{
-  height:65px;background:#101116;
-  border-bottom:1px solid #242630;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 6%;position:sticky;top:0;z-index:5
-}
+body{background:#090a0e;color:#eee;font-family:Arial,sans-serif}
+header{height:65px;background:#101116;border-bottom:1px solid #252630;display:flex;align-items:center;justify-content:space-between;padding:0 6%;position:sticky;top:0;z-index:5}
 .logo{font-size:22px;font-weight:900;letter-spacing:2px}
 .logo span{color:#b38cff}
-nav{display:flex;gap:20px;align-items:center}
+nav{display:flex;gap:20px}
 nav a{color:#aaa;text-decoration:none;font-size:13px}
 nav a:hover{color:white}
 main{max-width:1100px;margin:35px auto;padding:0 15px}
-.top{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:15px;margin-bottom:22px;flex-wrap:wrap
-}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}
 h1{font-size:25px;letter-spacing:1px}
 .subtitle{color:#777;font-size:12px;margin-top:6px}
-.search{
-  background:#14151c;border:1px solid #292b36;
-  color:white;padding:11px 14px;border-radius:7px;
-  outline:none;width:220px
-}
+.search{background:#14151c;border:1px solid #292b36;color:white;padding:11px 14px;border-radius:7px;outline:none;width:220px}
 .search:focus{border-color:#9c70e8}
-.tabs{
-  display:flex;gap:7px;flex-wrap:wrap;
-  margin-bottom:15px
-}
-.tab{
-  display:flex;align-items:center;gap:7px;
-  padding:9px 12px;background:#13141a;
-  border:1px solid #282a34;border-radius:6px;
-  color:#aaa;cursor:pointer;font-size:12px;
-  transition:.2s
-}
-.tab.active,.tab:hover{
-  color:white;background:#211a30;border-color:#8254c8
-}
-.pixel{
-  width:23px;height:23px;object-fit:contain;
-  image-rendering:pixelated;
-  animation:itemFloat 2.2s ease-in-out infinite;
-  filter:drop-shadow(0 2px 4px #0009)
-}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
+.tab{display:flex;align-items:center;gap:7px;padding:8px 11px;background:#13141a;border:1px solid #282a34;border-radius:6px;color:#aaa;cursor:pointer;font-size:12px;transition:.2s}
+.tab.active,.tab:hover{color:white;background:#211a30;border-color:#8254c8}
+.pixel{width:23px;height:23px;object-fit:contain;image-rendering:pixelated;animation:itemFloat 2.2s ease-in-out infinite;filter:drop-shadow(0 2px 4px #0009)}
 .tab:hover .pixel{animation:itemHover .35s ease forwards}
-@keyframes itemFloat{
-  0%,100%{transform:translateY(0) rotate(-3deg)}
-  50%{transform:translateY(-4px) rotate(3deg)}
-}
-@keyframes itemHover{
-  to{transform:translateY(-4px) scale(1.18) rotate(8deg)}
-}
-.panel{
-  background:#101116;border:1px solid #252731;
-  border-radius:9px;overflow:hidden
-}
+.trophy{font-size:21px;display:inline-block;animation:itemFloat 2.2s ease-in-out infinite;filter:drop-shadow(0 2px 4px #0009)}
+@keyframes itemFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+@keyframes itemHover{to{transform:translateY(-4px) scale(1.18) rotate(8deg)}}
+.panel{background:#101116;border:1px solid #252731;border-radius:9px;overflow:hidden}
 .table-wrap{width:100%;overflow-x:auto}
-table{
-  width:100%;border-collapse:collapse;
-  table-layout:fixed;min-width:650px
-}
+table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:650px}
 thead{background:#171820}
-th{
-  color:#777;font-size:10px;text-transform:uppercase;
-  letter-spacing:.7px;font-weight:700;
-  padding:13px 7px;text-align:center
-}
-td{
-  padding:10px 7px;text-align:center;
-  border-top:1px solid #20222b;font-size:12px;
-  white-space:nowrap
-}
+th{color:#777;font-size:10px;text-transform:uppercase;letter-spacing:.7px;padding:13px 7px;text-align:center}
+td{padding:10px 7px;text-align:center;border-top:1px solid #20222b;font-size:12px;white-space:nowrap}
 th:nth-child(1),td:nth-child(1){width:42px}
 th:nth-child(2),td:nth-child(2){width:175px;text-align:left}
 th:nth-child(3),td:nth-child(3){width:75px}
 th:nth-child(4),td:nth-child(4){width:75px}
-.player{
-  display:flex;align-items:center;gap:9px;
-  font-weight:700;color:#eee
-}
-.avatar{
-  width:27px;height:27px;border-radius:4px;
-  image-rendering:pixelated;background:#222
-}
+.player{display:flex;align-items:center;gap:9px;font-weight:700;color:#eee}
+.avatar{width:27px;height:27px;border-radius:4px;image-rendering:pixelated;background:#222}
 .rank{color:#aaa;font-weight:700}
 .points{color:#c5a1ff;font-weight:800}
-.tier{
-  display:inline-block;min-width:37px;
-  padding:5px 5px;border-radius:4px;
-  background:#242630;color:#ddd;
-  font-size:10px;font-weight:800
-}
+.tier{display:inline-block;min-width:37px;padding:5px;border-radius:4px;background:#242630;color:#ddd;font-size:10px;font-weight:800}
 .tier.ht1{background:#7b2929;color:#ffb0b0}
 .tier.mt1{background:#713c24;color:#ffc18e}
 .tier.lt1{background:#66501f;color:#ffe18a}
 .tier.ht2{background:#49316f;color:#d9baff}
 .tier.mt2{background:#303f70;color:#b5caff}
 .tier.lt2{background:#245b59;color:#a4f4e8}
+.verified{color:#55aaff;font-size:13px;margin-left:3px}
 .empty{padding:35px;color:#777;text-align:center}
+.verify-open{background:#8254c8;color:white;border:0;padding:10px 14px;border-radius:7px;cursor:pointer;font-weight:bold}
+.verify-modal{display:none;position:fixed;inset:0;background:#000c;z-index:99;align-items:center;justify-content:center;padding:15px}
+.verify-box{background:#15161d;border:1px solid #34303e;border-radius:12px;padding:25px;width:100%;max-width:350px;position:relative}
+.verify-box h2{margin-bottom:8px}
+.verify-box p{color:#aaa;font-size:13px;margin:10px 0}
+.verify-box input,.verify-box select{display:block;width:100%;padding:12px;margin:10px 0;background:#22232c;border:1px solid #393b48;border-radius:6px;color:white}
+#verifyButton{width:100%;margin-top:8px;background:#8254c8;color:white;border:0;padding:12px;border-radius:7px;cursor:pointer;font-weight:bold}
+#verifyButton:disabled{opacity:.5}
+.close-verify{position:absolute;right:13px;top:10px;background:none;color:white;border:0;font-size:24px;cursor:pointer}
 footer{text-align:center;color:#555;font-size:11px;padding:25px}
-@media(max-width:600px){
-  header{padding:0 15px}
-  main{margin:23px auto}
-  h1{font-size:21px}
-  .search{width:100%}
-  .top{align-items:flex-start}
-  .tabs{gap:5px}
-  .tab{padding:7px 9px;font-size:11px}
-  .pixel{width:21px;height:21px}
-}
+@media(max-width:600px){header{padding:0 15px}main{margin:23px auto}h1{font-size:21px}.search{width:100%}.top{align-items:flex-start}.tabs{gap:5px}.tab{padding:7px 9px;font-size:11px}.pixel{width:21px;height:21px}}
 </style>
 </head>
 
 <body>
 <header>
-  <div class="logo">CROWNS <span>TIERS</span></div>
-  <nav>
-    <a href="index.html">Ranking</a>
-    <a href="admin.html">Admin</a>
-  </nav>
+ <div class="logo">CROWNS <span>TIERS</span></div>
+ <nav><a href="index.html">Ranking</a><a href="admin.html">Admin</a></nav>
 </header>
 
 <main>
-  <div class="top">
-    <div>
-      <h1>GLOBAL RANKING</h1>
-      <div class="subtitle">Minecraft PvP Tier List</div>
-    </div>
-    <input class="search" id="search" placeholder="Pesquisar jogador..." oninput="render()">
+ <div class="top">
+  <div><h1>GLOBAL RANKING</h1><div class="subtitle">Minecraft PvP Tier List</div></div>
+  <input class="search" id="search" placeholder="Pesquisar jogador..." oninput="render()">
+  <button class="verify-open" onclick="openVerify()">✓ Verificar conta</button>
+ </div>
+
+ <div class="tabs" id="tabs"></div>
+
+ <section class="panel">
+  <div class="table-wrap">
+   <table>
+    <thead><tr id="head"></tr></thead>
+    <tbody id="players"><tr><td colspan="8" class="empty">Carregando jogadores...</td></tr></tbody>
+   </table>
   </div>
-
-  <div class="tabs" id="tabs"></div>
-
-  <section class="panel">
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr id="head"></tr>
-        </thead>
-        <tbody id="players">
-          <tr><td colspan="8" class="empty">Carregando jogadores...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+ </section>
 </main>
 
 <footer>CROWNS TIERS · Minecraft PvP Ranking</footer>
 
+<div class="verify-modal" id="verifyModal">
+ <div class="verify-box">
+  <button class="close-verify" onclick="closeVerify()">×</button>
+  <h2>Verificar conta</h2>
+  <p>Digite seu nick e escolha o tipo de conta.</p>
+  <input id="verifyNick" placeholder="Nick Minecraft" maxlength="16">
+  <select id="verifyType">
+   <option value="mojang">Minecraft Original</option>
+   <option value="elyby">Ely.by</option>
+  </select>
+  <button id="verifyButton" onclick="verifyAccount()">Verificar conta</button>
+  <p id="verifyStatus"></p>
+ </div>
+</div>
+
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyBN7heWOL7MIyaKp18g2TdPbp1bWv7st4",
-  authDomain: "crowns-tiers.firebaseapp.com",
-  projectId: "crowns-tiers",
-  storageBucket: "crowns-tiers.firebasestorage.app",
-  messagingSenderId: "416508232154",
-  appId: "1:416508232154:web:d3a8730910c2c13ab880e3"
+const firebaseConfig={
+ apiKey:"AIzaSyBN7heWOL7MIyaKp18g2TdPbp1bWv7st4",
+ authDomain:"crowns-tiers.firebaseapp.com",
+ projectId:"crowns-tiers",
+ storageBucket:"crowns-tiers.firebasestorage.app",
+ messagingSenderId:"416508232154",
+ appId:"1:416508232154:web:d3a8730910c2c13ab880e3"
 };
 
 firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
+const db=firebase.firestore();
 
-const ASSETS =
-"https://project-crafting.github.io/minecraft-auto-updated-textures-api/items/";
+const ASSETS="https://mcasset.cloud/1.21.4/assets/minecraft/textures/item/";
 
-const modes = [
-  {id:"overall",name:"Overall",icon:null},
-  {id:"sword",name:"Sword",icon:"diamond_sword.png"},
-  {id:"mace",name:"Mace",icon:"mace.png"},
-  {id:"uhc",name:"UHC",icon:"lava_bucket.png"},
-  {id:"nethpot",name:"NethPot",icon:"netherite_chestplate.png"},
-  {id:"crystal",name:"Crystal",icon:"end_crystal.png"},
-  {id:"axe",name:"Axe",icon:"diamond_axe.png"},
-  {id:"smp",name:"SMP",icon:"grass_block.png"},
-  {id:"pot",name:"Pot",icon:"potion.png"}
+const modes=[
+ {id:"overall",name:"Overall",trophy:true},
+ {id:"sword",name:"Sword",icon:"diamond_sword.png"},
+ {id:"mace",name:"Mace",icon:"mace.png"},
+ {id:"uhc",name:"UHC",icon:"lava_bucket.png"},
+ {id:"nethpot",name:"NethPot",icon:"netherite_chestplate.png"},
+ {id:"crystal",name:"Crystal",icon:"end_crystal.png"},
+ {id:"axe",name:"Axe",icon:"diamond_axe.png"},
+ {id:"smp",name:"SMP",icon:"shield.png"},
+ {id:"pot",name:"Pot",icon:"strong_healing.png"}
 ];
 
-let players = [];
-let selectedMode = "overall";
+let players=[];
+let selectedMode="overall";
 
 function iconHTML(mode){
-  if(!mode.icon) return "";
-  return `<img class="pixel" src="${ASSETS + mode.icon}" alt="${mode.name}">`;
+ if(mode.trophy)return '<span class="trophy">🏆</span>';
+ if(!mode.icon)return "";
+ return `<img class="pixel" src="${ASSETS+mode.icon}" alt="${mode.name}" onerror="this.style.display='none'">`;
 }
 
 function createTabs(){
-  document.getElementById("tabs").innerHTML = modes.map(m => `
-    <button class="tab ${selectedMode===m.id?"active":""}"
-      onclick="selectMode('${m.id}')">
-      ${iconHTML(m)}
-      ${m.name}
-    </button>
-  `).join("");
+ document.getElementById("tabs").innerHTML=modes.map(m=>`
+  <button class="tab ${selectedMode===m.id?"active":""}" onclick="selectMode('${m.id}')">
+   ${iconHTML(m)}${m.name}
+  </button>
+ `).join("");
 }
 
-function selectMode(id){
-  selectedMode=id;
-  createTabs();
-  render();
-}
+function selectMode(id){selectedMode=id;createTabs();render()}
 
 function getTier(p,mode){
-  if(mode==="overall"){
-    return p.overallTier || p.tiers?.overall || "—";
-  }
-
-  return p.tiers?.[mode]
-    || p[mode+"Tier"]
-    || p[mode]
-    || "—";
+ if(mode==="overall")return p.overallTier||p.tiers?.overall||"—";
+ return p.tiers?.[mode]||p[mode+"Tier"]||p[mode]||"—";
 }
 
 function getPoints(p){
-  if(typeof p.totalPoints==="number") return p.totalPoints;
-  if(typeof p.points==="number") return p.points;
-
-  const keys=["sword","mace","uhc","nethpot","crystal","axe","smp","pot"];
-  return keys.reduce((sum,key)=>{
-    const value=p[key];
-    return sum + (typeof value==="number" ? value : 0);
-  },0);
-}
-
-function tierClass(tier){
-  return String(tier).toLowerCase().replace(/[^a-z0-9]/g,"");
+ if(typeof p.totalPoints==="number")return p.totalPoints;
+ if(typeof p.points==="number")return p.points;
+ const keys=["sword","mace","uhc","nethpot","crystal","axe","smp","pot"];
+ return keys.reduce((sum,key)=>sum+(typeof p[key]==="number"?p[key]:0),0);
 }
 
 function tierHTML(value){
-  const tier=String(value || "—");
-  return `<span class="tier ${tierClass(tier)}">${tier}</span>`;
-}
-
-function render(){
-  const query=document.getElementById("search").value.toLowerCase();
-
-  let list=players.filter(p=>
-    String(p.name || p.username || p.nick || "")
-      .toLowerCase().includes(query)
-  );
-
-  if(selectedMode==="overall"){
-    list.sort((a,b)=>getPoints(b)-getPoints(a));
-  }else{
-    list.sort((a,b)=>
-      String(getTier(a,selectedMode))
-        .localeCompare(String(getTier(b,selectedMode)))
-    );
-  }
-
-  const head=document.getElementById("head");
-  const body=document.getElementById("players");
-
-  if(selectedMode==="overall"){
-    head.innerHTML=`
-      <th>#</th><th>Player</th><th>Region</th>
-      <th>Overall</th><th>Points</th>
-    `;
-  }else{
-    head.innerHTML=`
-      <th>#</th><th>Player</th><th>Region</th>
-      <th>${modes.find(m=>m.id===selectedMode).name}</th>
-      <th>Overall</th>
-    `;
-  }
-
-  if(list.length===0){
-    body.innerHTML=`<tr><td colspan="8" class="empty">Nenhum jogador encontrado.</td></tr>`;
-    return;
-  }
-
-  body.innerHTML=list.map((p,index)=>{
-    const name=p.name || p.username || p.nick || "Player";
-    const region=p.region || "—";
-    const overall=getTier(p,"overall");
-    const avatar=`https://mc-heads.net/avatar/${encodeURIComponent(name)}/32`;
-
-    if(selectedMode==="overall"){
-      return `
-        <tr>
-          <td class="rank">${index+1}</td>
-          <td>
-            <div class="player">
-              <img class="avatar" src="${avatar}" alt="">
-              ${escapeHTML(name)}
-            </div>
-          </td>
-          <td>${escapeHTML(region)}</td>
-          <td>${tierHTML(overall)}</td>
-          <td class="points">${getPoints(p)}</td>
-        </tr>
-      `;
-    }
-
-    return `
-      <tr>
-        <td class="rank">${index+1}</td>
-        <td>
-          <div class="player">
-            <img class="avatar" src="${avatar}" alt="">
-            ${escapeHTML(name)}
-          </div>
-        </td>
-        <td>${escapeHTML(region)}</td>
-        <td>${tierHTML(getTier(p,selectedMode))}</td>
-        <td>${tierHTML(overall)}</td>
-      </tr>
-    `;
-  }).join("");
+ const tier=String(value||"—");
+ const css=tier.toLowerCase().replace(/[^a-z0-9]/g,"");
+ return `<span class="tier ${css}">${escapeHTML(tier)}</span>`;
 }
 
 function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g,char=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#39;"
-  })[char]);
+ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function render(){
+ const query=document.getElementById("search").value.toLowerCase();
+ let list=players.filter(p=>String(p.name||p.username||p.nick||"").toLowerCase().includes(query));
+
+ if(selectedMode==="overall")list.sort((a,b)=>getPoints(b)-getPoints(a));
+
+ const head=document.getElementById("head");
+ const body=document.getElementById("players");
+
+ if(selectedMode==="overall"){
+  head.innerHTML="<th>#</th><th>Player</th><th>Region</th><th>Overall</th><th>Points</th>";
+ }else{
+  head.innerHTML=`<th>#</th><th>Player</th><th>Region</th><th>${modes.find(m=>m.id===selectedMode).name}</th><th>Overall</th>`;
+ }
+
+ if(!list.length){
+  body.innerHTML='<tr><td colspan="8" class="empty">Nenhum jogador encontrado.</td></tr>';
+  return;
+ }
+
+ body.innerHTML=list.map((p,index)=>{
+  const name=p.name||p.username||p.nick||"Player";
+  const region=p.region||"—";
+  const overall=getTier(p,"overall");
+  const avatar="https://mc-heads.net/avatar/"+encodeURIComponent(name)+"/32";
+  const verified=p.verified===true?'<span class="verified" title="Conta verificada">✔</span>':"";
+
+  if(selectedMode==="overall"){
+   return `<tr><td class="rank">${index+1}</td><td><div class="player"><img class="avatar" src="${avatar}" alt="">${escapeHTML(name)}${verified}</div></td><td>${escapeHTML(region)}</td><td>${tierHTML(overall)}</td><td class="points">${getPoints(p)}</td></tr>`;
+  }
+
+  return `<tr><td class="rank">${index+1}</td><td><div class="player"><img class="avatar" src="${avatar}" alt="">${escapeHTML(name)}${verified}</div></td><td>${escapeHTML(region)}</td><td>${tierHTML(getTier(p,selectedMode))}</td><td>${tierHTML(overall)}</td></tr>`;
+ }).join("");
+}
+
+function openVerify(){document.getElementById("verifyModal").style.display="flex"}
+function closeVerify(){document.getElementById("verifyModal").style.display="none"}
+
+async function verifyAccount(){
+ const nick=document.getElementById("verifyNick").value.trim();
+ const type=document.getElementById("verifyType").value;
+ const status=document.getElementById("verifyStatus");
+ const button=document.getElementById("verifyButton");
+
+ if(!/^[A-Za-z0-9_]{3,16}$/.test(nick)){
+  status.textContent="Digite um nick válido.";
+  return;
+ }
+
+ button.disabled=true;
+ status.textContent="Consultando verificação...";
+
+ try{
+  const response=await fetch("/api/verify-account",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({nick,type})
+  });
+  if(!response.ok)throw new Error("Servidor indisponível");
+  const result=await response.json();
+  status.textContent=result.verified?"Conta verificada com sucesso!":result.message||"Conta não verificada.";
+ }catch(error){
+  status.textContent="Verificação ainda não configurada no servidor.";
+ }finally{
+  button.disabled=false;
+ }
 }
 
 createTabs();
 
 db.collection("players").onSnapshot(snapshot=>{
-  players=snapshot.docs.map(doc=>({
-    id:doc.id,
-    ...doc.data()
-  }));
-  render();
+ players=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+ render();
 },error=>{
-  console.error(error);
-  document.getElementById("players").innerHTML=
-    `<tr><td colspan="8" class="empty">Erro ao carregar jogadores. Verifique a conexão com o Firebase.</td></tr>`;
+ console.error(error);
+ document.getElementById("players").innerHTML='<tr><td colspan="8" class="empty">Erro ao carregar jogadores.</td></tr>';
 });
 </script>
 </body>

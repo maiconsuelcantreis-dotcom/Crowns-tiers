@@ -4,27 +4,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CROWNS TIERS | ADMIN</title>
+<title>CROWNS TIERS ADMIN</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090b12;color:white;font-family:Arial;padding:20px}
-main{max-width:550px;margin:auto}
-h1{text-align:center;color:#e5b83e;letter-spacing:3px}
-h2{color:#e5b83e}
-.box{background:#151b29;padding:20px;border-radius:12px;margin:15px 0}
-input,select{width:100%;padding:13px;margin:7px 0;background:#090e19;color:white;border:1px solid #394154;border-radius:6px}
-button{padding:12px;background:#d5a52c;color:#111;border:0;border-radius:6px;font-weight:bold;cursor:pointer;margin:5px 0}
-button.secondary{background:#333d50;color:white}
-button.danger{background:#a83232;color:white}
-#status{color:#e5b83e}
-.player{padding:12px;background:#20283a;margin:8px 0;border-radius:7px}
+body{margin:0;background:#101114;color:#eee;font-family:Arial,sans-serif;padding:20px}
+main{max-width:650px;margin:auto}
+h1{color:#d8ae59;text-align:center;letter-spacing:3px}
+h2{font-size:17px}
+.box{background:#191a1f;border:1px solid #303137;padding:18px;border-radius:8px;margin:15px 0}
+input{width:100%;padding:12px;margin:7px 0;background:#101114;color:white;border:1px solid #393a42;border-radius:5px}
+button{padding:12px 17px;background:#d5ad5c;color:#111;border:0;border-radius:5px;font-weight:bold;cursor:pointer;margin:5px 4px 5px 0}
+.secondary{background:#34363d;color:white}
+.danger{background:#a83c3c;color:white}
+.mode{border-top:1px solid #303137;padding-top:12px;margin-top:12px}
+.mode h3{font-size:13px;color:#d8ae59}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+small{color:#999}
+.player{padding:12px;background:#24252c;margin:8px 0;border-radius:5px}
+#status,#saveStatus{color:#d8ae59}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
 <h1>CROWNS TIERS</h1>
 <div class="box" id="login">
-<h2>LOGIN ADMIN</h2>
+<h2>ADMIN LOGIN</h2>
 <input id="email" type="email" placeholder="Seu email">
 <input id="password" type="password" placeholder="Sua senha">
 <button id="loginBtn">ENTRAR</button>
@@ -33,14 +38,11 @@ button.danger{background:#a83232;color:white}
 
 <div id="panel" hidden>
 <div class="box">
-<h2>CADASTRAR JOGADOR</h2>
+<h2 id="formTitle">CADASTRAR JOGADOR</h2>
 <input id="name" placeholder="Nome do jogador">
-<input id="tier" placeholder="Tier do jogador (ex: HT1)">
-<label>CPvP</label><input id="cpvp" type="number" value="0">
-<label>Mace</label><input id="mace" type="number" value="0">
-<label>UHC</label><input id="uhc" type="number" value="0">
-<label>Sword</label><input id="sword" type="number" value="0">
+<div id="modeFields"></div>
 <button id="saveBtn">SALVAR JOGADOR</button>
+<button class="secondary" id="cancelBtn" hidden>CANCELAR EDIÇÃO</button>
 <p id="saveStatus"></p>
 </div>
 
@@ -71,88 +73,138 @@ appId:"1:416508232154:web:d3a8730910c2c13ab880e3"
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
-let editing=null;
+const modes=[
+["sword","SWORD"],["mace","MACE"],["uhc","UHC"],
+["nethpot","NETHPOT"],["axe","AXE"],["vanilla","VANILLA"],
+["smp","SMP"],["pot","POT"]
+];
 let players=[];
-
+let editing=null;
 const $=id=>document.getElementById(id);
-const val=id=>$(id).value.trim();
+
+modes.forEach(([key,label])=>{
+ const section=document.createElement("section");
+ section.className="mode";
+ const heading=document.createElement("h3");
+ heading.textContent=label;
+ const grid=document.createElement("div");
+ grid.className="grid";
+ const tier=document.createElement("div");
+ const tierLabel=document.createElement("small");
+ tierLabel.textContent="Tier";
+ const tierInput=document.createElement("input");
+ tierInput.id=key+"Tier";
+ tierInput.placeholder="Ex: HT1";
+ tier.append(tierLabel,tierInput);
+ const points=document.createElement("div");
+ const pointsLabel=document.createElement("small");
+ pointsLabel.textContent="Pontos";
+ const pointsInput=document.createElement("input");
+ pointsInput.id=key;
+ pointsInput.type="number";
+ pointsInput.min="0";
+ pointsInput.value="0";
+ points.append(pointsLabel,pointsInput);
+ grid.append(tier,points);
+ section.append(heading,grid);
+ $("modeFields").appendChild(section);
+});
 
 $("loginBtn").onclick=async()=>{
-$("status").textContent="Entrando...";
-try{
-await signInWithEmailAndPassword(auth,val("email"),val("password"));
-}catch(e){$("status").textContent="Erro: "+e.message;}
+ $("status").textContent="Entrando...";
+ try{
+  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+ }catch(e){$("status").textContent="Erro no login: "+e.message;}
 };
 
 onAuthStateChanged(auth,user=>{
-$("login").hidden=!!user;
-$("panel").hidden=!user;
-if(user){
-onSnapshot(collection(db,"players"),snap=>{
-players=snap.docs.map(d=>({id:d.id,...d.data()}));
-render();
-});
-}
+ $("login").hidden=!!user;
+ $("panel").hidden=!user;
+ if(user){
+  onSnapshot(collection(db,"players"),snap=>{
+   players=snap.docs.map(d=>({id:d.id,...d.data()}));
+   render();
+  },err=>{$("players").textContent="Erro: "+err.message;});
+ }
 });
 
+function readForm(){
+ const data={name:$("name").value.trim()};
+ modes.forEach(([key])=>{
+  data[key+"Tier"]=$(key+"Tier").value.trim();
+  data[key]=Number($(key).value)||0;
+ });
+ return data;
+}
+
+function clearForm(){
+ $("name").value="";
+ modes.forEach(([key])=>{
+  $(key+"Tier").value="";
+  $(key).value=0;
+ });
+ editing=null;
+ $("formTitle").textContent="CADASTRAR JOGADOR";
+ $("saveBtn").textContent="SALVAR JOGADOR";
+ $("cancelBtn").hidden=true;
+}
+
 $("saveBtn").onclick=async()=>{
-if(!val("name")){alert("Digite o nome do jogador");return;}
-const data={
-name:val("name"),
-tier:val("tier"),
-cpvp:Number(val("cpvp"))||0,
-mace:Number(val("mace"))||0,
-uhc:Number(val("uhc"))||0,
-sword:Number(val("sword"))||0
-};
-try{
-if(editing) await updateDoc(doc(db,"players",editing),data);
-else await addDoc(collection(db,"players"),data);
-editing=null;
-$("saveBtn").textContent="SALVAR JOGADOR";
-["name","tier"].forEach(id=>$(id).value="");
-["cpvp","mace","uhc","sword"].forEach(id=>$(id).value=0);
-$("saveStatus").textContent="Jogador salvo!";
-}catch(e){$("saveStatus").textContent="Erro: "+e.message;}
+ if(!$("name").value.trim()){
+  $("saveStatus").textContent="Digite o nome do jogador.";
+  return;
+ }
+ const data=readForm();
+ $("saveStatus").textContent="Salvando...";
+ try{
+  if(editing) await updateDoc(doc(db,"players",editing),data);
+  else await addDoc(collection(db,"players"),data);
+  $("saveStatus").textContent="Jogador salvo com sucesso!";
+  clearForm();
+ }catch(e){$("saveStatus").textContent="Erro ao salvar: "+e.message;}
 };
 
 function render(){
-$("players").innerHTML="";
-players.forEach(p=>{
-const div=document.createElement("div");
-div.className="player";
-const title=document.createElement("strong");
-title.textContent=p.name+" — "+(p.tier||"-");
-div.appendChild(title);
-div.appendChild(document.createElement("br"));
-const edit=document.createElement("button");
-edit.textContent="EDITAR";
-edit.onclick=()=>{
-editing=p.id;
-$("name").value=p.name||"";
-$("tier").value=p.tier||"";
-["cpvp","mace","uhc","sword"].forEach(k=>$(k).value=p[k]||0);
-$("saveBtn").textContent="ATUALIZAR JOGADOR";
-window.scrollTo(0,0);
-};
-div.appendChild(edit);
-const del=document.createElement("button");
-del.textContent="EXCLUIR";
-del.className="danger";
-del.onclick=async()=>{
-if(confirm("Excluir "+p.name+"?")){
-try{await deleteDoc(doc(db,"players",p.id));}
-catch(e){alert(e.message);}
-}
-};
-div.appendChild(del);
-$("players").appendChild(div);
-});
-if(!players.length)$("players").textContent="Nenhum jogador cadastrado.";
+ const area=$("players");
+ area.innerHTML="";
+ if(!players.length){area.textContent="Nenhum jogador cadastrado.";return;}
+ players.forEach(p=>{
+  const div=document.createElement("div");
+  div.className="player";
+  const name=document.createElement("strong");
+  name.textContent=p.name||"Sem nome";
+  div.appendChild(name);
+  div.appendChild(document.createElement("br"));
+  const edit=document.createElement("button");
+  edit.textContent="EDITAR";
+  edit.onclick=()=>{
+   editing=p.id;
+   $("name").value=p.name||"";
+   modes.forEach(([key])=>{
+    $(key+"Tier").value=p[key+"Tier"]||p.tier||"";
+    $(key).value=Number(p[key])||0;
+   });
+   $("formTitle").textContent="EDITAR JOGADOR";
+   $("saveBtn").textContent="ATUALIZAR JOGADOR";
+   $("cancelBtn").hidden=false;
+   window.scrollTo(0,0);
+  };
+  const del=document.createElement("button");
+  del.textContent="EXCLUIR";
+  del.className="danger";
+  del.onclick=async()=>{
+   if(confirm("Excluir "+(p.name||"este jogador")+"?")){
+    try{await deleteDoc(doc(db,"players",p.id));}
+    catch(e){alert("Erro: "+e.message);}
+   }
+  };
+  div.append(edit,del);
+  area.appendChild(div);
+ });
 }
 
+$("cancelBtn").onclick=clearForm;
 $("logoutBtn").onclick=()=>signOut(auth);
 </script>
 </body>
-  </html>
-  
+</html>

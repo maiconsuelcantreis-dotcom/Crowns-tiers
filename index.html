@@ -6,131 +6,134 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CROWNS TIERS</title>
 <style>
+:root{--bg:#0b0d12;--panel:#121620;--line:#252c3a;--text:#f2f4f8;--muted:#929bad;--gold:#e5b94f}
 *{box-sizing:border-box}
-body{margin:0;background:#101114;color:#eee;font-family:Arial,sans-serif}
-header{height:65px;background:#18191d;border-bottom:1px solid #292a30;display:flex;align-items:center;justify-content:space-between;padding:0 max(calc((100% - 1050px)/2),20px)}
-.logo{font-weight:900;letter-spacing:2px;font-size:19px;color:#fff}
-.logo span{color:#d8ae59}
-.nav a{color:#aaa;text-decoration:none;font-size:13px}
-main{max-width:1000px;margin:40px auto;padding:0 18px}
-h1{font-size:26px;margin:0 0 8px}
-.sub{color:#85858c;font-size:13px;margin-bottom:25px}
-.tabs{display:flex;gap:5px;border-bottom:1px solid #303137;margin-bottom:20px;overflow-x:auto}
-.tabs button{background:none;border:0;color:#888;padding:13px 15px;cursor:pointer;white-space:nowrap;font-weight:bold}
-.tabs button.active{color:#e0b45d;border-bottom:2px solid #e0b45d}
-.search{width:100%;padding:13px 15px;background:#191a1f;border:1px solid #303137;border-radius:5px;color:white;margin-bottom:20px;outline:none}
-table{width:100%;border-collapse:collapse;background:#18191e;border:1px solid #292a30}
-th{text-align:left;color:#888;font-size:11px;padding:15px 18px;background:#1d1e23}
-td{padding:15px 18px;border-top:1px solid #292a30;font-size:13px}
-tr:hover td{background:#202127}
-.pos{color:#999;width:65px}
-.player{font-weight:bold}
-.tier{color:#d9b35f;font-weight:bold}
-.points{text-align:right;color:#bbb}
-.empty{text-align:center;color:#888;padding:30px}
-footer{text-align:center;color:#626269;font-size:11px;padding:40px 10px}
-@media(max-width:600px){
-header{padding:0 15px}
-main{margin:28px auto}
-h1{font-size:23px}
-th,td{padding:13px 9px}
-.tabs button{padding:12px 11px;font-size:11px}
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 5%;gap:28px;background:#0e1118}
+.logo{font-size:21px;font-weight:900;letter-spacing:2px;color:var(--gold)}
+nav{display:flex;gap:20px;flex:1}
+nav a{color:#aeb6c5;text-decoration:none;font-size:13px;font-weight:bold}
+nav a:hover{color:white}
+.admin{color:var(--gold);text-decoration:none;font-size:13px}
+main{max-width:1250px;margin:35px auto;padding:0 18px}
+.hero{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:15px}
+h1{font-size:27px;margin:0 0 8px}
+.sub{color:var(--muted);font-size:13px}
+.search{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:13px 15px;color:white;width:260px;outline:none}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:15px}
+.tab{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:#aeb6c5;padding:10px 15px;border-radius:7px;cursor:pointer;font-weight:bold}
+.tab.active{background:#302719;border-color:var(--gold);color:var(--gold)}
+.table-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;padding:17px 14px;background:#171d29}
+td{padding:14px;border-top:1px solid var(--line);font-size:13px}
+tr:hover td{background:#191f2b}
+.rank{color:var(--muted);font-weight:bold;width:45px}
+.player{font-weight:bold;color:white}
+.points{color:var(--gold);font-weight:bold}
+.tier{display:inline-block;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:900;min-width:38px;text-align:center;background:#292e39;color:#dce2ee}
+.HT1,.MT1,.LT1{background:#493b19;color:#ffdf79}
+.HT2,.MT2,.LT2{background:#253e56;color:#a8d8ff}
+.HT3,.MT3,.LT3{background:#263f32;color:#a5e8b9}
+.HT4,.MT4,.LT4{background:#44304c;color:#e2b8f4}
+.HT5,.MT5,.LT5,.HT6,.MT6,.LT6,.ST6{background:#343943;color:#d5d9e2}
+.empty{padding:45px;text-align:center;color:var(--muted)}
+footer{text-align:center;padding:30px;color:#667080;font-size:12px}
+@media(max-width:650px){header{padding:0 15px;gap:15px}.logo{font-size:17px}nav{gap:12px}nav a{font-size:11px}.hero{align-items:flex-start;flex-direction:column}.search{width:100%}h1{font-size:23px}}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">CROWNS <span>TIERS</span></div>
-<nav class="nav"><a href="admin.html">ADMIN</a></nav>
+  <div class="logo">CROWNS</div>
+  <nav><a href="#">RANKING</a><a href="#modes">MODALIDADES</a></nav>
+  <a class="admin" href="admin.html">PAINEL</a>
 </header>
 <main>
-<h1>Player Rankings</h1>
-<div class="sub">Minecraft Competitive Rankings</div>
-<div class="tabs" id="tabs"></div>
-<input class="search" id="search" placeholder="Search player...">
-<table>
-<thead><tr><th>RANK</th><th>PLAYER</th><th>TIER</th><th style="text-align:right">POINTS</th></tr></thead>
-<tbody id="ranking-list"><tr><td colspan="4" class="empty">Loading players...</td></tr></tbody>
-</table>
+  <section class="hero">
+    <div><h1>Player Rankings</h1><div class="sub">Confira os jogadores e seus tiers.</div></div>
+    <input id="search" class="search" placeholder="Pesquisar jogador...">
+  </section>
+  <div class="tabs" id="modes">
+    <button class="tab active" data-mode="overall">🏆 OVERALL</button>
+    <button class="tab" data-mode="sword">⚔️ SWORD</button>
+    <button class="tab" data-mode="mace">🔨 MACE</button>
+    <button class="tab" data-mode="uhc">🛡️ UHC</button>
+    <button class="tab" data-mode="nethpot">🧪 NETHPOT</button>
+    <button class="tab" data-mode="axe">🪓 AXE</button>
+    <button class="tab" data-mode="vanilla">🌿 VANILLA</button>
+    <button class="tab" data-mode="smp">🌍 SMP</button>
+    <button class="tab" data-mode="pot">🧴 POT</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead id="thead"></thead>
+      <tbody id="players"><tr><td class="empty">Carregando jogadores...</td></tr></tbody>
+    </table>
+  </div>
 </main>
-<footer>CROWNS TIERS © 2026</footer>
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+<footer>CROWNS TIERS · Minecraft PvP Rankings</footer>
 
-const firebaseConfig={
-apiKey:"AIzaSyBN7heWOL7MIyaKp18g2TdPbp1bWv7stj4",
-authDomain:"crowns-tiers.firebaseapp.com",
-projectId:"crowns-tiers",
-storageBucket:"crowns-tiers.firebasestorage.app",
-messagingSenderId:"416508232154",
-appId:"1:416508232154:web:d3a8730910c2c13ab880e3"
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBN7heWOL7MIyaKp18g2TdPbp1bWv7stj4",
+  authDomain: "crowns-tiers.firebaseapp.com",
+  projectId: "crowns-tiers",
+  storageBucket: "crowns-tiers.firebasestorage.app",
+  messagingSenderId: "416508232154",
+  appId: "1:416508232154:web:d3a8730910c2c13ab880e3"
 };
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
 
-const app=initializeApp(firebaseConfig);
-const db=getFirestore(app);
-const modes=[
-["sword","SWORD"],["mace","MACE"],["uhc","UHC"],
-["nethpot","NETHPOT"],["axe","AXE"],["vanilla","VANILLA"],
-["smp","SMP"],["pot","POT"]
-];
-let players=[];
-let mode="sword";
+const modes=["sword","mace","uhc","nethpot","axe","vanilla","smp","pot"];
+const names={sword:"Sword",mace:"Mace",uhc:"UHC",nethpot:"NethPot",axe:"Axe",vanilla:"Vanilla",smp:"SMP",pot:"Pot"};
+let players=[],current="overall";
 
-const tabs=document.getElementById("tabs");
-modes.forEach(([key,label],i)=>{
- const b=document.createElement("button");
- b.textContent=label;
- b.dataset.mode=key;
- if(i===0)b.className="active";
- tabs.appendChild(b);
-});
-
-function render(){
- const q=document.getElementById("search").value.toLowerCase();
- const list=players
- .filter(p=>(p.name||"").toLowerCase().includes(q))
- .sort((a,b)=>(Number(b[mode])||0)-(Number(a[mode])||0));
- const area=document.getElementById("ranking-list");
- area.innerHTML="";
- if(!list.length){
-  area.innerHTML='<tr><td colspan="4" class="empty">No players found</td></tr>';
-  return;
- }
- list.forEach((p,i)=>{
-  const tr=document.createElement("tr");
-  const values=[
-   "#"+(i+1),p.name||"Unknown",
-   p[mode+"Tier"]||p.tier||"-",
-   Number(p[mode])||0
-  ];
-  values.forEach((v,j)=>{
-   const td=document.createElement("td");
-   td.textContent=v;
-   if(j===0)td.className="pos";
-   if(j===1)td.className="player";
-   if(j===2)td.className="tier";
-   if(j===3)td.className="points";
-   tr.appendChild(td);
-  });
-  area.appendChild(tr);
- });
+function getTier(p,m){
+  return (p.tiers&&p.tiers[m]) || p[m+"Tier"] || "—";
 }
-tabs.addEventListener("click",e=>{
- if(!e.target.dataset.mode)return;
- mode=e.target.dataset.mode;
- tabs.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===e.target));
- render();
-});
+function getPoints(p){
+  if(Number.isFinite(Number(p.totalPoints)))return Number(p.totalPoints);
+  return ["cpvp","mace","uhc","sword","nethpot","axe","vanilla","smp","pot"]
+    .reduce((s,k)=>s+(Number(p[k])||0),0);
+}
+function badge(t){
+  if(!t||t==="—")return '<span class="tier">—</span>';
+  return '<span class="tier '+String(t).replace(/[^A-Z0-9]/g,"")+'">'+String(t)+'</span>';
+}
+function render(){
+  const q=document.getElementById("search").value.toLowerCase();
+  const list=players.filter(p=>(p.name||"").toLowerCase().includes(q));
+  list.sort((a,b)=>current==="overall"?getPoints(b)-getPoints(a):String(getTier(a,current)).localeCompare(String(getTier(b,current))));
+  const head=document.getElementById("thead");
+  const body=document.getElementById("players");
+  if(current==="overall"){
+    head.innerHTML="<tr><th>#</th><th>Player</th><th>Points</th>"+modes.map(m=>"<th>"+names[m]+"</th>").join("")+"</tr>";
+  }else{
+    head.innerHTML="<tr><th>#</th><th>Player</th><th>"+names[current]+"</th><th>Overall points</th></tr>";
+  }
+  if(!list.length){body.innerHTML='<tr><td colspan="12" class="empty">Nenhum jogador encontrado.</td></tr>';return;}
+  body.innerHTML=list.map((p,i)=>{
+    const name=String(p.name||"Sem nome").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    if(current==="overall"){
+      return `<tr><td class="rank">${i+1}</td><td class="player">${name}</td><td class="points">${getPoints(p)}</td>${modes.map(m=>"<td>"+badge(getTier(p,m))+"</td>").join("")}</tr>`;
+    }
+    return `<tr><td class="rank">${i+1}</td><td class="player">${name}</td><td>${badge(getTier(p,current))}</td><td class="points">${getPoints(p)}</td></tr>`;
+  }).join("");
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");current=b.dataset.mode;render();
+}));
 document.getElementById("search").addEventListener("input",render);
-onSnapshot(collection(db,"players"),snap=>{
- players=snap.docs.map(d=>({id:d.id,...d.data()}));
- render();
-},err=>{
- document.getElementById("ranking-list").innerHTML='<tr><td colspan="4" class="empty">Error loading rankings</td></tr>';
- console.error(err);
+db.collection("players").onSnapshot(s=>{
+  players=s.docs.map(d=>({id:d.id,...d.data()}));render();
+},e=>{
+  document.getElementById("players").innerHTML='<tr><td class="empty">Erro ao carregar. Confira as regras do Firestore.</td></tr>';
+  console.error(e);
 });
 </script>
 </body>
 </html>
-

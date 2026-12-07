@@ -5,10 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CROWNS TIERS</title>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#090a0e;color:#eee;font-family:Arial,sans-serif}
@@ -55,20 +53,19 @@ th:nth-child(4),td:nth-child(4){width:75px}
 .tier.lt2{background:#245b59;color:#a4f4e8}
 .verified{color:#55aaff;font-size:13px;margin-left:3px}
 .empty{padding:35px;color:#777;text-align:center}
-.verify-open{background:#8254c8;color:white;border:0;padding:10px 14px;border-radius:7px;cursor:pointer;font-weight:bold}
-.verify-modal{display:none;position:fixed;inset:0;background:#000c;z-index:99;align-items:center;justify-content:center;padding:15px}
-.verify-box{background:#15161d;border:1px solid #34303e;border-radius:12px;padding:25px;width:100%;max-width:350px;position:relative}
-.verify-box h2{margin-bottom:8px}
-.verify-box p{color:#aaa;font-size:13px;margin:10px 0}
-.verify-box input,.verify-box select{display:block;width:100%;padding:12px;margin:10px 0;background:#22232c;border:1px solid #393b48;border-radius:6px;color:white}
-#verifyButton{width:100%;margin-top:8px;background:#8254c8;color:white;border:0;padding:12px;border-radius:7px;cursor:pointer;font-weight:bold}
-#verifyButton:disabled{opacity:.5}
-.close-verify{position:absolute;right:13px;top:10px;background:none;color:white;border:0;font-size:24px;cursor:pointer}
 footer{text-align:center;color:#555;font-size:11px;padding:25px}
-@media(max-width:600px){header{padding:0 15px}main{margin:23px auto}h1{font-size:21px}.search{width:100%}.top{align-items:flex-start}.tabs{gap:5px}.tab{padding:7px 9px;font-size:11px}.pixel{width:21px;height:21px}}
+@media(max-width:600px){
+header{padding:0 15px}
+main{margin:23px auto}
+h1{font-size:21px}
+.search{width:100%}
+.top{align-items:flex-start}
+.tabs{gap:5px}
+.tab{padding:7px 9px;font-size:11px}
+.pixel{width:21px;height:21px}
+}
 </style>
 </head>
-
 <body>
 <header>
  <div class="logo">CROWNS <span>TIERS</span></div>
@@ -77,9 +74,11 @@ footer{text-align:center;color:#555;font-size:11px;padding:25px}
 
 <main>
  <div class="top">
-  <div><h1>GLOBAL RANKING</h1><div class="subtitle">Minecraft PvP Tier List</div></div>
+  <div>
+   <h1>GLOBAL RANKING</h1>
+   <div class="subtitle">Minecraft PvP Tier List</div>
+  </div>
   <input class="search" id="search" placeholder="Pesquisar jogador..." oninput="render()">
-  <button class="verify-open" onclick="openVerify()">✓ Verificar conta</button>
  </div>
 
  <div class="tabs" id="tabs"></div>
@@ -95,21 +94,6 @@ footer{text-align:center;color:#555;font-size:11px;padding:25px}
 </main>
 
 <footer>CROWNS TIERS · Minecraft PvP Ranking</footer>
-
-<div class="verify-modal" id="verifyModal">
- <div class="verify-box">
-  <button class="close-verify" onclick="closeVerify()">×</button>
-  <h2>Verificar conta</h2>
-  <p>Digite seu nick e escolha o tipo de conta.</p>
-  <input id="verifyNick" placeholder="Nick Minecraft" maxlength="16">
-  <select id="verifyType">
-   <option value="mojang">Minecraft Original</option>
-   <option value="elyby">Ely.by</option>
-  </select>
-  <button id="verifyButton" onclick="verifyAccount()">Verificar conta</button>
-  <p id="verifyStatus"></p>
- </div>
-</div>
 
 <script>
 const firebaseConfig={
@@ -155,7 +139,11 @@ function createTabs(){
  `).join("");
 }
 
-function selectMode(id){selectedMode=id;createTabs();render()}
+function selectMode(id){
+ selectedMode=id;
+ createTabs();
+ render();
+}
 
 function getTier(p,mode){
  if(mode==="overall")return p.overallTier||p.tiers?.overall||"—";
@@ -212,39 +200,6 @@ function render(){
 
   return `<tr><td class="rank">${index+1}</td><td><div class="player"><img class="avatar" src="${avatar}" alt="">${escapeHTML(name)}${verified}</div></td><td>${escapeHTML(region)}</td><td>${tierHTML(getTier(p,selectedMode))}</td><td>${tierHTML(overall)}</td></tr>`;
  }).join("");
-}
-
-function openVerify(){document.getElementById("verifyModal").style.display="flex"}
-function closeVerify(){document.getElementById("verifyModal").style.display="none"}
-
-async function verifyAccount(){
- const nick=document.getElementById("verifyNick").value.trim();
- const type=document.getElementById("verifyType").value;
- const status=document.getElementById("verifyStatus");
- const button=document.getElementById("verifyButton");
-
- if(!/^[A-Za-z0-9_]{3,16}$/.test(nick)){
-  status.textContent="Digite um nick válido.";
-  return;
- }
-
- button.disabled=true;
- status.textContent="Consultando verificação...";
-
- try{
-  const response=await fetch("/api/verify-account",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({nick,type})
-  });
-  if(!response.ok)throw new Error("Servidor indisponível");
-  const result=await response.json();
-  status.textContent=result.verified?"Conta verificada com sucesso!":result.message||"Conta não verificada.";
- }catch(error){
-  status.textContent="Verificação ainda não configurada no servidor.";
- }finally{
-  button.disabled=false;
- }
 }
 
 createTabs();

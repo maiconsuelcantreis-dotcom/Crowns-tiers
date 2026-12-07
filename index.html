@@ -7,110 +7,130 @@
 <title>CROWNS TIERS</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090b12;color:#fff;font-family:Arial,sans-serif}
-header{text-align:center;padding:30px 12px;background:#111522;border-bottom:2px solid #d5a52c}
-h1{color:#e5b83e;letter-spacing:4px;margin:5px}
-header p{color:#aaa}
-nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:18px}
-button{background:#191e2c;color:#ddd;border:1px solid #444;padding:11px 17px;border-radius:7px;font-weight:bold;cursor:pointer}
-button.active{background:#d5a52c;color:#111;border-color:#d5a52c}
-main{max-width:850px;margin:auto;padding:15px}
-input{width:100%;padding:13px;background:#171c29;border:1px solid #444;border-radius:7px;color:white;margin-bottom:15px}
-table{width:100%;border-collapse:collapse;background:#121725;border-radius:8px;overflow:hidden}
-th,td{padding:14px 8px;text-align:center;border-bottom:1px solid #293044}
-th{color:#e5b83e;background:#1b2233}
-.rank{color:#e5b83e;font-weight:bold}
-.empty{text-align:center;color:#aaa;padding:25px}
-footer{text-align:center;color:#666;padding:30px}
+body{margin:0;background:#101114;color:#eee;font-family:Arial,sans-serif}
+header{height:65px;background:#18191d;border-bottom:1px solid #292a30;display:flex;align-items:center;justify-content:space-between;padding:0 max(calc((100% - 1050px)/2),20px)}
+.logo{font-weight:900;letter-spacing:2px;font-size:19px;color:#fff}
+.logo span{color:#d8ae59}
+.nav a{color:#aaa;text-decoration:none;font-size:13px}
+main{max-width:1000px;margin:40px auto;padding:0 18px}
+h1{font-size:26px;margin:0 0 8px}
+.sub{color:#85858c;font-size:13px;margin-bottom:25px}
+.tabs{display:flex;gap:5px;border-bottom:1px solid #303137;margin-bottom:20px;overflow-x:auto}
+.tabs button{background:none;border:0;color:#888;padding:13px 15px;cursor:pointer;white-space:nowrap;font-weight:bold}
+.tabs button.active{color:#e0b45d;border-bottom:2px solid #e0b45d}
+.search{width:100%;padding:13px 15px;background:#191a1f;border:1px solid #303137;border-radius:5px;color:white;margin-bottom:20px;outline:none}
+table{width:100%;border-collapse:collapse;background:#18191e;border:1px solid #292a30}
+th{text-align:left;color:#888;font-size:11px;padding:15px 18px;background:#1d1e23}
+td{padding:15px 18px;border-top:1px solid #292a30;font-size:13px}
+tr:hover td{background:#202127}
+.pos{color:#999;width:65px}
+.player{font-weight:bold}
+.tier{color:#d9b35f;font-weight:bold}
+.points{text-align:right;color:#bbb}
+.empty{text-align:center;color:#888;padding:30px}
+footer{text-align:center;color:#626269;font-size:11px;padding:40px 10px}
+@media(max-width:600px){
+header{padding:0 15px}
+main{margin:28px auto}
+h1{font-size:23px}
+th,td{padding:13px 9px}
+.tabs button{padding:12px 11px;font-size:11px}
+}
 </style>
 </head>
 <body>
 <header>
-<h1>CROWNS TIERS</h1>
-<p>THE COMPETITIVE MINECRAFT RANKING</p>
+<div class="logo">CROWNS <span>TIERS</span></div>
+<nav class="nav"><a href="admin.html">ADMIN</a></nav>
 </header>
-<nav id="tabs">
-<button class="active" data-mode="GLOBAL">GLOBAL</button>
-<button data-mode="CPvP">CPvP</button>
-<button data-mode="MACE">MACE</button>
-<button data-mode="UHC">UHC</button>
-<button data-mode="SWORD">SWORD</button>
-</nav>
 <main>
-<input id="search" placeholder="Pesquisar jogador...">
+<h1>Player Rankings</h1>
+<div class="sub">Minecraft Competitive Rankings</div>
+<div class="tabs" id="tabs"></div>
+<input class="search" id="search" placeholder="Search player...">
 <table>
-<thead><tr><th>#</th><th>Jogador</th><th>Tier</th><th>Pontos</th></tr></thead>
-<tbody id="ranking"><tr><td colspan="4" class="empty">Carregando ranking...</td></tr></tbody>
+<thead><tr><th>RANK</th><th>PLAYER</th><th>TIER</th><th style="text-align:right">POINTS</th></tr></thead>
+<tbody id="ranking-list"><tr><td colspan="4" class="empty">Loading players...</td></tr></tbody>
 </table>
 </main>
 <footer>CROWNS TIERS © 2026</footer>
-
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, onSnapshot }
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const firebaseConfig = {
-apiKey: "AIzaSyBN7heWOL7MIyaKp18g2TdPbp1bWv7stj4",
-authDomain: "crowns-tiers.firebaseapp.com",
-projectId: "crowns-tiers",
-storageBucket: "crowns-tiers.firebasestorage.app",
-messagingSenderId: "416508232154",
-appId: "1:416508232154:web:d3a8730910c2c13ab880e3"
+const firebaseConfig={
+apiKey:"AIzaSyBN7heWOL7MIyaKp18g2TdPbp1bWv7stj4",
+authDomain:"crowns-tiers.firebaseapp.com",
+projectId:"crowns-tiers",
+storageBucket:"crowns-tiers.firebasestorage.app",
+messagingSenderId:"416508232154",
+appId:"1:416508232154:web:d3a8730910c2c13ab880e3"
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-let players = [];
-let mode = "GLOBAL";
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+const modes=[
+["sword","SWORD"],["mace","MACE"],["uhc","UHC"],
+["nethpot","NETHPOT"],["axe","AXE"],["vanilla","VANILLA"],
+["smp","SMP"],["pot","POT"]
+];
+let players=[];
+let mode="sword";
 
-function points(p,m){
-if(m==="GLOBAL") return ["cpvp","mace","uhc","sword"]
-.reduce((sum,k)=>sum+(Number(p[k])||0),0);
-return Number(p[m.toLowerCase()])||0;
-}
+const tabs=document.getElementById("tabs");
+modes.forEach(([key,label],i)=>{
+ const b=document.createElement("button");
+ b.textContent=label;
+ b.dataset.mode=key;
+ if(i===0)b.className="active";
+ tabs.appendChild(b);
+});
 
 function render(){
-const query=document.getElementById("search").value.toLowerCase();
-const list=players
-.filter(p=>(p.name||"").toLowerCase().includes(query))
-.map(p=>({...p,total:points(p,mode)}))
-.sort((a,b)=>b.total-a.total);
-
-const tbody=document.getElementById("ranking");
-tbody.innerHTML="";
-if(!list.length){
-tbody.innerHTML='<tr><td colspan="4" class="empty">Nenhum jogador encontrado</td></tr>';
-return;
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=players
+ .filter(p=>(p.name||"").toLowerCase().includes(q))
+ .sort((a,b)=>(Number(b[mode])||0)-(Number(a[mode])||0));
+ const area=document.getElementById("ranking-list");
+ area.innerHTML="";
+ if(!list.length){
+  area.innerHTML='<tr><td colspan="4" class="empty">No players found</td></tr>';
+  return;
+ }
+ list.forEach((p,i)=>{
+  const tr=document.createElement("tr");
+  const values=[
+   "#"+(i+1),p.name||"Unknown",
+   p[mode+"Tier"]||p.tier||"-",
+   Number(p[mode])||0
+  ];
+  values.forEach((v,j)=>{
+   const td=document.createElement("td");
+   td.textContent=v;
+   if(j===0)td.className="pos";
+   if(j===1)td.className="player";
+   if(j===2)td.className="tier";
+   if(j===3)td.className="points";
+   tr.appendChild(td);
+  });
+  area.appendChild(tr);
+ });
 }
-list.forEach((p,i)=>{
-const tr=document.createElement("tr");
-[i+1,p.name||"Sem nome",p.tier||"-",p.total].forEach((value,j)=>{
-const td=document.createElement("td");
-td.textContent=value;
-if(j===0)td.className="rank";
-tr.appendChild(td);
-});
-tbody.appendChild(tr);
-});
-}
-
-document.getElementById("tabs").addEventListener("click",e=>{
-if(!e.target.dataset.mode)return;
-mode=e.target.dataset.mode;
-document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b===e.target));
-render();
+tabs.addEventListener("click",e=>{
+ if(!e.target.dataset.mode)return;
+ mode=e.target.dataset.mode;
+ tabs.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===e.target));
+ render();
 });
 document.getElementById("search").addEventListener("input",render);
-
-onSnapshot(collection(db,"players"),snapshot=>{
-players=snapshot.docs.map(d=>({id:d.id,...d.data()}));
-render();
-},error=>{
-document.getElementById("ranking").innerHTML=
-'<tr><td colspan="4" class="empty">Erro ao carregar ranking. Verifique o Firebase.</td></tr>';
-console.error(error);
+onSnapshot(collection(db,"players"),snap=>{
+ players=snap.docs.map(d=>({id:d.id,...d.data()}));
+ render();
+},err=>{
+ document.getElementById("ranking-list").innerHTML='<tr><td colspan="4" class="empty">Error loading rankings</td></tr>';
+ console.error(err);
 });
 </script>
 </body>
 </html>
+

@@ -3,208 +3,219 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CROWNS TIERS ADMIN</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CROWNS TIERS - Admin</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101114;color:#eee;font-family:Arial,sans-serif;padding:20px}
-main{max-width:650px;margin:auto}
-h1{color:#d8ae59;text-align:center;letter-spacing:3px}
-h2{font-size:17px}
-.box{background:#191a1f;border:1px solid #303137;padding:18px;border-radius:8px;margin:15px 0}
-input{width:100%;padding:12px;margin:7px 0;background:#101114;color:white;border:1px solid #393a42;border-radius:5px}
-button{padding:12px 17px;background:#d5ad5c;color:#111;border:0;border-radius:5px;font-weight:bold;cursor:pointer;margin:5px 4px 5px 0}
-.secondary{background:#34363d;color:white}
-.danger{background:#a83c3c;color:white}
-.mode{border-top:1px solid #303137;padding-top:12px;margin-top:12px}
-.mode h3{font-size:13px;color:#d8ae59}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-small{color:#999}
-.player{padding:12px;background:#24252c;margin:8px 0;border-radius:5px}
-#status,#saveStatus{color:#d8ae59}
-[hidden]{display:none!important}
+body{margin:0;background:#0b0d12;color:#f2f4f8;font-family:Arial,sans-serif;padding:20px}
+main{max-width:700px;margin:35px auto}
+h1{color:#e5b94f}
+p{color:#929bad}
+.panel{background:#121620;border:1px solid #252c3a;border-radius:10px;padding:22px;margin-bottom:18px}
+input,select{width:100%;padding:12px;background:#0b0d12;border:1px solid #30394a;color:white;border-radius:6px;margin:7px 0 15px}
+label{font-size:13px;color:#aeb6c5}
+button{background:#e5b94f;color:#17130a;border:0;padding:13px 18px;border-radius:6px;font-weight:bold;cursor:pointer}
+button:hover{opacity:.85}
+.modegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#status{margin-top:12px;color:#e5b94f}
+.player{padding:12px 0;border-bottom:1px solid #252c3a;display:flex;justify-content:space-between;gap:10px}
+.player button{padding:7px 10px}
+.hidden{display:none}
 </style>
 </head>
 <body>
 <main>
 <h1>CROWNS TIERS</h1>
-<div class="box" id="login">
-<h2>ADMIN LOGIN</h2>
+<p>Painel administrativo</p>
+
+<section class="panel" id="login">
+<h3>Entrar no painel</h3>
+<label>Email</label>
 <input id="email" type="email" placeholder="Seu email">
+<label>Senha</label>
 <input id="password" type="password" placeholder="Sua senha">
 <button id="loginBtn">ENTRAR</button>
-<p id="status"></p>
-</div>
+<div id="loginStatus"></div>
+</section>
 
-<div id="panel" hidden>
-<div class="box">
-<h2 id="formTitle">CADASTRAR JOGADOR</h2>
-<input id="name" placeholder="Nome do jogador">
-<div id="modeFields"></div>
+<section class="panel hidden" id="dashboard">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h3>Gerenciar jogadores</h3>
+<button id="logoutBtn">SAIR</button>
+</div>
+<label>Nick do Minecraft</label>
+<input id="name" placeholder="Ex: Player123">
+
+<label>Pontos gerais</label>
+<input id="points" type="number" value="0" min="0">
+
+<h3>Tiers por modalidade</h3>
+<div class="modegrid" id="tierFields"></div>
+
 <button id="saveBtn">SALVAR JOGADOR</button>
-<button class="secondary" id="cancelBtn" hidden>CANCELAR EDIÇÃO</button>
-<p id="saveStatus"></p>
-</div>
-
-<div class="box">
-<h2>JOGADORES CADASTRADOS</h2>
-<div id="players">Carregando...</div>
-</div>
-<button class="secondary" id="logoutBtn">SAIR</button>
-</div>
+<div id="status"></div>
+<h3>Jogadores cadastrados</h3>
+<div id="playerList">Carregando...</div>
+</section>
 </main>
 
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig={
-apiKey:"AIzaSyBN7heWOL7MIyaKp18g2TdPbp1bWv7stj4",
-authDomain:"crowns-tiers.firebaseapp.com",
-projectId:"crowns-tiers",
-storageBucket:"crowns-tiers.firebasestorage.app",
-messagingSenderId:"416508232154",
-appId:"1:416508232154:web:d3a8730910c2c13ab880e3"
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBN7heWOL7MIyaKp18g2TdPbp1bWv7stj4",
+  authDomain: "crowns-tiers.firebaseapp.com",
+  projectId: "crowns-tiers",
+  storageBucket: "crowns-tiers.firebasestorage.app",
+  messagingSenderId: "416508232154",
+  appId: "1:416508232154:web:d3a8730910c2c13ab880e3"
 };
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
-const modes=[
-["sword","SWORD"],["mace","MACE"],["uhc","UHC"],
-["nethpot","NETHPOT"],["axe","AXE"],["vanilla","VANILLA"],
-["smp","SMP"],["pot","POT"]
-];
-let players=[];
-let editing=null;
-const $=id=>document.getElementById(id);
+const modes={
+ sword:"Sword",mace:"Mace",uhc:"UHC",nethpot:"NethPot",
+ axe:"Axe",vanilla:"Vanilla",smp:"SMP",pot:"Pot"
+};
+const tiers=["—","HT1","MT1","LT1","HT2","MT2","LT2","HT3","MT3","LT3","HT4","MT4","LT4","HT5","MT5","LT5","HT6","MT6","LT6","ST6"];
 
-modes.forEach(([key,label])=>{
- const section=document.createElement("section");
- section.className="mode";
- const heading=document.createElement("h3");
- heading.textContent=label;
- const grid=document.createElement("div");
- grid.className="grid";
- const tier=document.createElement("div");
- const tierLabel=document.createElement("small");
- tierLabel.textContent="Tier";
- const tierInput=document.createElement("input");
- tierInput.id=key+"Tier";
- tierInput.placeholder="Ex: HT1";
- tier.append(tierLabel,tierInput);
- const points=document.createElement("div");
- const pointsLabel=document.createElement("small");
- pointsLabel.textContent="Pontos";
- const pointsInput=document.createElement("input");
- pointsInput.id=key;
- pointsInput.type="number";
- pointsInput.min="0";
- pointsInput.value="0";
- points.append(pointsLabel,pointsInput);
- grid.append(tier,points);
- section.append(heading,grid);
- $("modeFields").appendChild(section);
+let editingId=null;
+const fields=document.getElementById("tierFields");
+
+Object.entries(modes).forEach(([key,label])=>{
+  const wrap=document.createElement("div");
+  const title=document.createElement("label");
+  title.textContent=label;
+  const select=document.createElement("select");
+  select.id="tier_"+key;
+  tiers.forEach(t=>{
+    const opt=document.createElement("option");
+    opt.value=t;opt.textContent=t;
+    select.appendChild(opt);
+  });
+  wrap.append(title,select);
+  fields.appendChild(wrap);
 });
 
-$("loginBtn").onclick=async()=>{
- $("status").textContent="Entrando...";
- try{
-  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
- }catch(e){$("status").textContent="Erro no login: "+e.message;}
+document.getElementById("loginBtn").onclick=async()=>{
+  const status=document.getElementById("loginStatus");
+  status.textContent="Entrando...";
+  try{
+    await auth.signInWithEmailAndPassword(
+      document.getElementById("email").value,
+      document.getElementById("password").value
+    );
+  }catch(e){status.textContent="Erro: confira email e senha.";}
 };
 
-onAuthStateChanged(auth,user=>{
- $("login").hidden=!!user;
- $("panel").hidden=!user;
- if(user){
-  onSnapshot(collection(db,"players"),snap=>{
-   players=snap.docs.map(d=>({id:d.id,...d.data()}));
-   render();
-  },err=>{$("players").textContent="Erro: "+err.message;});
- }
+auth.onAuthStateChanged(user=>{
+  document.getElementById("login").classList.toggle("hidden",!!user);
+  document.getElementById("dashboard").classList.toggle("hidden",!user);
+  if(user)loadPlayers();
 });
 
-function readForm(){
- const data={name:$("name").value.trim()};
- modes.forEach(([key])=>{
-  data[key+"Tier"]=$(key+"Tier").value.trim();
-  data[key]=Number($(key).value)||0;
- });
- return data;
+document.getElementById("logoutBtn").onclick=()=>auth.signOut();
+
+function loadPlayers(){
+  db.collection("players").onSnapshot(snapshot=>{
+    const list=document.getElementById("playerList");
+    if(snapshot.empty){list.textContent="Nenhum jogador cadastrado.";return;}
+    list.innerHTML="";
+    snapshot.forEach(doc=>{
+      const p=doc.data();
+      const item=document.createElement("div");
+      item.className="player";
+      const name=document.createElement("span");
+      name.textContent=p.name||"Sem nome";
+      const actions=document.createElement("div");
+      const edit=document.createElement("button");
+      edit.textContent="EDITAR";
+      edit.onclick=()=>editPlayer(doc.id,p);
+      const del=document.createElement("button");
+      del.textContent="EXCLUIR";
+      del.style.marginLeft="6px";
+      del.onclick=()=>deletePlayer(doc.id,p.name);
+      actions.append(edit,del);
+      item.append(name,actions);
+      list.appendChild(item);
+    });
+  },e=>{
+    document.getElementById("playerList").textContent="Erro ao carregar jogadores.";
+  });
 }
+
+function editPlayer(id,p){
+  editingId=id;
+  document.getElementById("name").value=p.name||"";
+  document.getElementById("points").value=p.totalPoints??0;
+  Object.keys(modes).forEach(m=>{
+    document.getElementById("tier_"+m).value=(p.tiers&&p.tiers[m])||p[m+"Tier"]||"—";
+  });
+  document.getElementById("saveBtn").textContent="ATUALIZAR JOGADOR";
+  document.getElementById("status").textContent="Editando "+(p.name||"jogador");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.getElementById("saveBtn").onclick=async()=>{
+  const status=document.getElementById("status");
+  const name=document.getElementById("name").value.trim();
+  const totalPoints=Number(document.getElementById("points").value);
+  if(!name){status.textContent="Digite o nick do jogador.";return;}
+  if(!Number.isFinite(totalPoints)||totalPoints<0){status.textContent="Digite uma pontuação válida.";return;}
+
+  const tiersData={};
+  Object.keys(modes).forEach(m=>{
+    const value=document.getElementById("tier_"+m).value;
+    if(value!=="—")tiersData[m]=value;
+  });
+
+  const data={
+    name,
+    totalPoints,
+    tiers:tiersData,
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  };
+
+  try{
+    if(editingId){
+      await db.collection("players").doc(editingId).update(data);
+    }else{
+      const found=await db.collection("players").where("name","==",name).limit(1).get();
+      if(!found.empty){
+        await found.docs[0].ref.update(data);
+      }else{
+        data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+        await db.collection("players").add(data);
+      }
+    }
+    status.textContent="Jogador salvo com sucesso!";
+    clearForm();
+  }catch(e){
+    status.textContent="Erro ao salvar. Verifique seu acesso ao Firestore.";
+    console.error(e);
+  }
+};
 
 function clearForm(){
- $("name").value="";
- modes.forEach(([key])=>{
-  $(key+"Tier").value="";
-  $(key).value=0;
- });
- editing=null;
- $("formTitle").textContent="CADASTRAR JOGADOR";
- $("saveBtn").textContent="SALVAR JOGADOR";
- $("cancelBtn").hidden=true;
+  editingId=null;
+  document.getElementById("name").value="";
+  document.getElementById("points").value=0;
+  Object.keys(modes).forEach(m=>document.getElementById("tier_"+m).value="—");
+  document.getElementById("saveBtn").textContent="SALVAR JOGADOR";
 }
 
-$("saveBtn").onclick=async()=>{
- if(!$("name").value.trim()){
-  $("saveStatus").textContent="Digite o nome do jogador.";
-  return;
- }
- const data=readForm();
- $("saveStatus").textContent="Salvando...";
- try{
-  if(editing) await updateDoc(doc(db,"players",editing),data);
-  else await addDoc(collection(db,"players"),data);
-  $("saveStatus").textContent="Jogador salvo com sucesso!";
-  clearForm();
- }catch(e){$("saveStatus").textContent="Erro ao salvar: "+e.message;}
-};
-
-function render(){
- const area=$("players");
- area.innerHTML="";
- if(!players.length){area.textContent="Nenhum jogador cadastrado.";return;}
- players.forEach(p=>{
-  const div=document.createElement("div");
-  div.className="player";
-  const name=document.createElement("strong");
-  name.textContent=p.name||"Sem nome";
-  div.appendChild(name);
-  div.appendChild(document.createElement("br"));
-  const edit=document.createElement("button");
-  edit.textContent="EDITAR";
-  edit.onclick=()=>{
-   editing=p.id;
-   $("name").value=p.name||"";
-   modes.forEach(([key])=>{
-    $(key+"Tier").value=p[key+"Tier"]||p.tier||"";
-    $(key).value=Number(p[key])||0;
-   });
-   $("formTitle").textContent="EDITAR JOGADOR";
-   $("saveBtn").textContent="ATUALIZAR JOGADOR";
-   $("cancelBtn").hidden=false;
-   window.scrollTo(0,0);
-  };
-  const del=document.createElement("button");
-  del.textContent="EXCLUIR";
-  del.className="danger";
-  del.onclick=async()=>{
-   if(confirm("Excluir "+(p.name||"este jogador")+"?")){
-    try{await deleteDoc(doc(db,"players",p.id));}
-    catch(e){alert("Erro: "+e.message);}
-   }
-  };
-  div.append(edit,del);
-  area.appendChild(div);
- });
+async function deletePlayer(id,name){
+  if(!confirm("Excluir "+name+"?"))return;
+  try{
+    await db.collection("players").doc(id).delete();
+    document.getElementById("status").textContent="Jogador excluído.";
+    if(editingId===id)clearForm();
+  }catch(e){
+    document.getElementById("status").textContent="Não foi possível excluir.";
+  }
 }
-
-$("cancelBtn").onclick=clearForm;
-$("logoutBtn").onclick=()=>signOut(auth);
 </script>
 </body>
 </html>
